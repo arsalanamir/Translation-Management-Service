@@ -1,61 +1,101 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+Translation Management Service – Laravel Code Test:
+    This project implements a Translation Management Service in Laravel.
+    It supports storing translations in multiple languages with contextual tags, exposing an API for CRUD, search, and JSON export.
+    The service is built with PSR-12 coding standards, SOLID design principles, and optimized for scalability and performance.
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Features:
+    Store translations for multiple locales (en, fr, es, etc.).
+    Add contextual tags (web, mobile, desktop).
+    CRUD operations via REST API.
+    Search translations by key, value, locale, or tags.
+    Export translations in JSON for frontend frameworks (Vue.js, React, etc.).
+    Token-based authentication to secure API endpoints.
+    Seeder to populate DB with 100k+ records for scalability testing.
+    Optimized queries with indexes and streamed JSON export (<500ms).
+    Fully PSR-12 compliant and follows SOLID principles.
 
-## About Laravel
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Tech Stack:
+    Laravel 12+
+    MySQL 
+    PHP 8.2.28
+    Postman for API testing
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Project Structure:
+    app/
+    ├── Http/Controllers/Api/TranslationController.php   # API endpoints
+    ├── Http/Middleware/ApiTokenAuth.php                 # Token authentication
+    ├── Models/Translation.php, Locale.php, Tag.php      # Eloquent models
+    ├── Repositories/                                    # Repository pattern
+    ├── Services/TranslationService.php                  # Business logic
+    └── Console/Commands/CreateApiToken.php              # Token creation command
 
-## Learning Laravel
+    database/
+    ├── factories/TranslationFactory.php
+    ├── seeders/TranslationSeeder.php
+    └── migrations/*                                     # Schema migrations
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+    routes/
+    └── api.php                                          # API routes
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Installation
+    Clone the repository:
+        git clone <repo-url>
+        cd translation-service
 
-## Laravel Sponsors
+    Install dependencies:
+        composer install
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+    Configure .env file:
+        DB_CONNECTION=mysql
+        DB_HOST=127.0.0.1
+        DB_PORT=3306
+        DB_DATABASE=translation_db
+        DB_USERNAME=root
+        DB_PASSWORD=
 
-### Premium Partners
+    Run migrations:
+        php artisan migrate
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+    Seed database with 100k records:
+        php artisan db:seed --class=TranslationSeeder
 
-## Contributing
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Authentication (Token-based)
+    Create a user:
+        php artisan tinker
+    >>> \App\Models\User::create([
+        'name' => 'Admin',
+        'email' => 'admin@example.com',
+        'password' => bcrypt('password123')
+    ]);
 
-## Code of Conduct
+    Generate API token:
+        php artisan api-token:create 1 "dev-token" --expires=30
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+    You’ll receive a plain token like:
+        Token created: AbCdEf123456...
 
-## Security Vulnerabilities
+API Endpoints
+    Base URL: http://127.0.0.1:8000/api
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+    | Method | Endpoint                    | Description                                 |
+    | ------ | --------------------------- | ------------------------------------------- |
+    | POST   | `/translations`             | Create translation                          |
+    | GET    | `/translations`             | List all translations (paginated)           |
+    | GET    | `/translations/{id}`        | Get single translation                      |
+    | PUT    | `/translations/{id}`        | Update translation                          |
+    | DELETE | `/translations/{id}`        | Delete translation                          |
+    | GET    | `/translations?key=welcome` | Search by key/value/locale/tag              |
+    | GET    | `/translations/export/json` | Export all translations (grouped by locale) |
 
-## License
+Design Choices
+    PSR-12: Code formatted with braces on new lines, 4-space indentation, etc.
+    SOLID:
+        Single Responsibility → Controllers thin, logic in Services.
+        Dependency Inversion → Repositories bound via interfaces.
+    Security: Hashed API tokens, expiration supported.
+    Scalability: Normalized schema (translations, locales, tags, pivot), bulk inserts, streaming exports.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
